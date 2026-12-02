@@ -1,136 +1,595 @@
 [
   {
-    "id": "saas-lead-hunter",
-    "title": "Amazon PPC Lead Hunter",
-    "type": "Client Project",
-    "metric": "100% Automated Qual.",
-    "tags": ["n8n", "AI Agents", "Scraping", "OpenRouter"],
-    "images": [
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Saas%20Lead%20Finder%20(1st%20Automation)%20-%20n8n.png?raw=true"
-    ],
-    "video_embed": "",
-    "workflow_download": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Saas%20Lead%20Finder%20(1st%20Automation).json",
-    "description": "A multi-agent system that finds, qualifies, and enriches high-ticket agency leads based on tech stack and location.",
-    "full_details": {
-      "problem": "The client provides web development for Amazon PPC SaaS companies but needed a very specific profile: US/UK based, 50+ employees, and running on outdated WordPress sites. Finding this specific combination manually was impossible.",
-      "solution": "I architected an n8n workflow that acts as a researcher. It starts with advanced Google Dorks to find candidates, then scrapes the site content to Markdown. An LLM Agent analyzes the text to verify 'Amazon PPC' services and US/UK location. Finally, it fingerprints the WordPress version and finds the CEO's LinkedIn profile for outreach.",
-      "tech_stack": ["n8n", "OpenRouter", "Google Search API", "Apify", "Google Sheets"],
-      "result": "Delivered a fully automated pipeline. The client now gets a daily list of 'perfect match' leads with CEO contact info and personalized outreach drafts ready to send."
-    }
-  },
-  {
     "id": "invoice-data-entry-ai",
     "title": "AI Invoice Data Entry",
-    "type": "Client Project",
-    "metric": "99% Accuracy Rate",
-    "tags": ["n8n", "Anthropic Claude", "OCR", "Finance"],
+    "type": "Client System",
+    "categories": ["AI Agents", "APIs & Webhooks"],
+    "metric": "99% Field Accuracy",
+    "outcome": "Converts raw PDF and scanned image invoices into GST-validated spreadsheet rows and organized Drive folders.",
+    "business_outcome": "Turns messy PDF and photo invoices into verified spreadsheet entries—saving hours of manual typing and tax-number errors.",
+    "business_summary": "An automated invoice assistant that reads uploaded PDFs or receipt photos, checks tax numbers and totals automatically, and files every invoice into the right spreadsheet and Drive folder.",
+    "business_flow": [
+      "Invoice Uploaded",
+      "AI Reads & Checks Totals",
+      "Sorted in Drive & Sheets"
+    ],
+    "business_tags": ["n8n", "Claude AI", "Google Sheets"],
+    "business_details": {
+      "problem": "Finance staff spent hours typing details from hundreds of PDF and scanned invoices into Excel, often leading to slow month-end closings and costly GST or tax typos.",
+      "solution": "When an invoice is uploaded, the system reads both digital PDFs and scanned images, pulls out vendor names, line items, and tax amounts, and runs automatic checks on dates, GST numbers, and invoice totals before saving.",
+      "impact": "Cut hours of repetitive data entry down to minutes while keeping clean invoices in a 'Valid' folder and flagging mismatched invoices in a separate 'Review' folder."
+    },
+    "description": "End-to-end financial ingestion pipeline that extracts line items from PDFs and scanned receipts via OCR, maps them to a strict schema with Claude, and mathematically validates GST before entry.",
+    "mini_flow": [
+      "Upload Form",
+      "Claude Schema Agent",
+      "GSTIN Check & Sheets"
+    ],
+    "tags": ["n8n", "Anthropic Claude", "OCR Space", "Google Drive", "Google Sheets"],
     "images": [
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Workflow%20Automation%202%20-%20n8n.png?raw=true",
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Workflow%20Automation%20-%20n8n.png?raw=true"
+      "Images/Workflow%20Automation%202%20-%20n8n.png",
+      "Images/Workflow%20Automation%20-%20n8n.png"
     ],
     "video_embed": "",
-    "workflow_download": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Invoice%20Workflow.json",
-    "description": "An end-to-end financial system that turns raw invoice PDFs/Images into validated, structured Excel data using Claude 3.5 Sonnet.",
+    "workflow_download": "json/Invoice%20Workflow.json",
+    "github_workflow_url": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Invoice%20Workflow.json",
+    "architecture_nodes": [
+      {
+        "step": "01",
+        "name": "Invoice Upload Form",
+        "kind": "Trigger",
+        "detail": "Receives PDF or image attachments and normalizes binary field names."
+      },
+      {
+        "step": "02",
+        "name": "Route by File Type",
+        "kind": "Switch + OCR",
+        "detail": "Branches digital PDFs to native text extraction and scans to OCR Space HTTP API."
+      },
+      {
+        "step": "03",
+        "name": "Invoice Extraction AI Agent",
+        "kind": "Anthropic Claude",
+        "detail": "Maps unstructured text into a strict JSON schema with autoFix structured parsing."
+      },
+      {
+        "step": "04",
+        "name": "GSTIN & Math Validator",
+        "kind": "Code Node",
+        "detail": "Verifies 15-char Indian GSTIN regex, YYYY-MM-DD dates, and CGST+SGST/IGST totals."
+      },
+      {
+        "step": "05",
+        "name": "Drive & Sheets Router",
+        "kind": "Output",
+        "detail": "Files PDFs into monthly Valid/Error Drive folders and logs rows to Google Sheets."
+      }
+    ],
+    "edge_case_note": "Never trusts raw LLM math. A dedicated JavaScript validation node checks the 15-character Indian GSTIN regex, enforces YYYY-MM-DD dates, and verifies CGST + SGST (or IGST) equals Total_GST within a 0.01 tolerance. Any mismatch automatically flags Status as Error and routes the file to a dedicated Error Drive folder and review sheet tab.",
+    "sample_payload": {
+      "Invoice_Metadata": {
+        "Vendor_Name": "Apex Logistics Pvt Ltd",
+        "Vendor_GSTIN": "19AABCA1234D1Z5",
+        "Invoice_Number": "INV-2026-0418",
+        "Invoice_Date": "2026-03-14",
+        "Currency": "INR",
+        "Status": "OK",
+        "Issue_Description": "All validations passed",
+        "Invoice_File_Name": "apex_march_0418.pdf"
+      },
+      "Financial_Summary": {
+        "Subtotal": 45000.0,
+        "CGST": 4050.0,
+        "SGST": 4050.0,
+        "IGST": 0.0,
+        "Total_GST": 8100.0,
+        "Total_Invoice_Amount": 53100.0
+      },
+      "Validation": {
+        "GSTIN_Valid": true,
+        "Date_Valid": true,
+        "Financial_Valid": true,
+        "Missing_Fields": []
+      }
+    },
     "full_details": {
-      "problem": "The client was manually typing data from hundreds of invoices into Excel. It was boring, time-consuming, and human errors (like typos in tax numbers) were causing accounting issues.",
-      "solution": "I built a dual-workflow system. First, it uses OCR to read scanned images and PDF extractors for digital files. The data is passed to Anthropic's Claude model to intelligently map fields to a JSON schema. Crucially, I added a code layer to mathematically validate GSTIN numbers and dates before entry.",
-      "tech_stack": ["n8n", "Anthropic Claude", "OCR Space", "Google Sheets", "Google Drive"],
-      "result": "Reduced hours of manual labor to minutes. Invoices are now automatically sorted into 'Valid' or 'Error' folders on Drive, with clean data synced to the master sheet."
+      "problem": "Manual entry of hundreds of vendor invoices into Excel created recurring bottlenecks, slow month-end reconciliation, and costly GSTIN or tax-calculation typos.",
+      "architecture": "Built a dual-branch n8n ingestion workflow. Digital PDFs are parsed natively while scanned images pass through OCR Space. Extracted text enters an Anthropic Claude agent paired with a strict Structured Output Parser (autoFix enabled) and calculator tool, followed by a deterministic JS validation layer before Drive filing and Google Sheets sync.",
+      "tech_stack": ["n8n", "Anthropic Claude", "Structured Output Parser", "OCR Space API", "Google Drive", "Google Sheets"],
+      "impact": "Eliminated repetitive manual data entry and established an auditable Valid vs. Error review pipeline with Drive file links attached to every ledger row."
     }
   },
   {
-    "id": "job-hunter-automation",
-    "title": "Automated Job Hunter (CA/Tally)",
-    "type": "Pro Bono / Friend",
-    "metric": "Daily Job Feed",
-    "tags": ["n8n", "Gemini", "Google Search API"],
+    "id": "saas-lead-hunter",
+    "title": "Amazon PPC Lead Hunter",
+    "type": "Client System",
+    "categories": ["AI Agents", "Marketing & Ops"],
+    "metric": "100% Automated Qual.",
+    "outcome": "Discovers, qualifies, and enriches US/UK SaaS prospects running outdated WordPress stacks with CEO outreach drafts.",
+    "business_outcome": "Finds qualified B2B prospects, verifies company fit, locates founder contacts, and writes tailored outreach drafts automatically.",
+    "business_summary": "A daily lead-research system that discovers ideal SaaS companies, checks whether they match your target criteria, finds the founder's profile, and prepares personalized first-touch messages.",
+    "business_flow": [
+      "Search Ideal Prospects",
+      "Verify Fit & Founder",
+      "Ready Outreach Sheet"
+    ],
+    "business_tags": ["n8n", "AI Qualification", "Google Sheets"],
+    "business_details": {
+      "problem": "Sales teams struggled to manually find US/UK Amazon software companies running older websites—a hyper-specific client profile that took hours of manual research per lead.",
+      "solution": "The system automatically searches for matching companies, reviews their website content to confirm fit, checks their site platform, locates the founder's LinkedIn profile, and drafts tailored outreach messages.",
+      "impact": "Delivered a daily, duplicate-free list of qualified decision-makers with ready-to-send email and LinkedIn drafts."
+    },
+    "description": "Multi-stage B2B lead intelligence workflow that rotates Google Dork search angles, fingerprints WordPress versions, verifies ICP fit via LLM, and enriches founder LinkedIn profiles.",
+    "mini_flow": [
+      "Schedule + Dorks",
+      "LLM ICP + WP Check",
+      "Enriched Sheet + Draft"
+    ],
+    "tags": ["n8n", "OpenRouter", "Google Search API", "Apify", "Google Sheets"],
     "images": [
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Arfajul%20-%20n8n.png?raw=true"
+      "Images/Saas%20Lead%20Finder%20(1st%20Automation)%20-%20n8n.png"
     ],
     "video_embed": "",
-    "workflow_download": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Arfajul.json",
-    "description": "An automated recruitment assistant that scans the web for specific niche accounting roles in Kolkata.",
+    "workflow_download": "json/Saas%20Lead%20Finder%20(1st%20Automation).json",
+    "github_workflow_url": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Saas%20Lead%20Finder%20(1st%20Automation).json",
+    "architecture_nodes": [
+      {
+        "step": "01",
+        "name": "Schedule & Dork Engine",
+        "kind": "Trigger + Code",
+        "detail": "Rotates 20 weekly static angles plus dynamic competitor lookalike queries while excluding directories."
+      },
+      {
+        "step": "02",
+        "name": "Site Dump & WP Fingerprint",
+        "kind": "HTTP + Code",
+        "detail": "Fetches raw site content in rate-limited batches with jitter and detects WordPress version markers."
+      },
+      {
+        "step": "03",
+        "name": "PPC & Region Qualification",
+        "kind": "LLM Chain + If",
+        "detail": "OpenRouter LLM verifies Amazon PPC SaaS positioning and filters strictly for US/UK companies."
+      },
+      {
+        "step": "04",
+        "name": "CEO & Apify Enrichment",
+        "kind": "HTTP + Apify",
+        "detail": "Locates founder/CEO LinkedIn profiles, normalizes phone formats, and removes duplicates."
+      },
+      {
+        "step": "05",
+        "name": "Outreach Draft & Sync",
+        "kind": "LLM + Sheets",
+        "detail": "Generates tailored email and LinkedIn drafts and appends qualified records to Google Sheets."
+      }
+    ],
+    "edge_case_note": "To prevent IP blocks and sheet clutter, the WordPress detector processes requests in controlled batches of 10 with randomized jitter delays, blocks social/directory domains (G2, Capterra, Upwork) at the query level, and runs multi-pass domain deduplication against existing Google Sheets rows before enrichment.",
+    "sample_payload": {
+      "company_domain": "sellerbidops.example.com",
+      "meta_type": "Competitor Lookalike",
+      "icp_checks": {
+        "is_amazon_ppc_saas": true,
+        "region": "US",
+        "wordpress_detected": true,
+        "wp_version": "5.9.3"
+      },
+      "decision_maker": {
+        "name": "Jordan Vance",
+        "role": "Founder & CEO",
+        "linkedin_url": "https://linkedin.com/in/example-founder"
+      },
+      "outreach_drafts": {
+        "email_subject": "WordPress 5.9 performance check on sellerbidops.example.com",
+        "linkedin_note": "Noticed your Amazon PPC suite is running an older WP build—built a quick teardown..."
+      }
+    },
     "full_details": {
-      "problem": "My friend was wasting hours manually searching for specific 'Tally Accountant' and 'CA' roles in Kolkata. He needed to focus on applying, not searching.",
-      "solution": "I built a workflow that hits the Google Search API for fresh job listings. It scrapes the page content and uses Gemini AI to filter out irrelevant listings, delivering a clean list of opportunities directly to him.",
-      "tech_stack": ["n8n", "Google Search API", "Gemini AI", "Google Sheets"],
-      "result": "He stopped searching manually and now just wakes up to a curated list of jobs to apply to."
+      "problem": "A web development partner targeting Amazon PPC SaaS brands needed a hyper-specific prospect profile—US/UK based, established teams, running legacy WordPress builds—which was nearly impossible to source consistently by hand.",
+      "architecture": "Engineered a multi-step n8n discovery pipeline combining weekly rotating Google Dorks and competitor lookalike queries, Markdown site scraping, OpenRouter LLM qualification, WordPress fingerprinting, Apify/LinkedIn founder enrichment, and automated outreach copy drafting.",
+      "tech_stack": ["n8n", "OpenRouter", "Google Search API", "Apify", "JavaScript Code Nodes", "Google Sheets"],
+      "impact": "Replaced hours of manual prospecting with an automated daily pipeline delivering deduplicated ICP matches, decision-maker links, and ready-to-review outreach drafts."
     }
   },
   {
-    "id": "bug-bounty-scanner",
-    "title": "Bug Bounty Scope Scanner",
-    "type": "Community Tool",
-    "metric": "High-Quality Targets",
-    "tags": ["n8n", "Cybersecurity", "Automation"],
+    "id": "gym-lead-scraper",
+    "title": "Gym Website Lead Gen",
+    "type": "Client System",
+    "categories": ["Marketing & Ops", "APIs & Webhooks"],
+    "metric": "500+ Qualified Leads",
+    "outcome": "Extracts local gyms without real websites from Google Maps and flags high-intent pitches for sales teams.",
+    "business_outcome": "Builds a clean local sales list of businesses without a website so outreach teams only call high-intent prospects.",
+    "business_summary": "A local prospecting workflow that scans Google Maps listings, filters out big franchises and businesses that already have websites, and delivers a clean call list.",
+    "business_flow": [
+      "Scan Local Listings",
+      "Filter Missing Websites",
+      "Clean CRM Call List"
+    ],
+    "business_tags": ["n8n", "Google Maps", "Google Sheets"],
+    "business_details": {
+      "problem": "A web development team pitching websites to local gyms in Kolkata had no fast way to tell which independent gyms lacked a website without manually opening hundreds of Google Maps pages.",
+      "solution": "The automation gathers local gym listings, removes big chains and gyms with existing sites, flags those relying only on Instagram or Facebook, removes duplicates, and saves phone numbers into a shared sheet.",
+      "impact": "Produced 500+ targeted local leads ready for sales outreach while eliminating manual map searching."
+    },
+    "description": "Local business prospecting workflow using Apify Google Maps scraping, social-link filtering, franchise exclusion, and multi-key deduplication into a clean CRM sheet.",
+    "mini_flow": [
+      "Apify G-Maps",
+      "Social & Chain Filter",
+      "Deduped CRM Sheet"
+    ],
+    "tags": ["n8n", "Apify (G-Maps)", "Google Sheets", "Deduplication"],
     "images": [
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Bug%20Bounty%20Programs%20Finder%20-%20n8n.png?raw=true"
+      "Images/Lead%20Finder%20Gym%20Landing%20Pages%20-%20n8n.png"
     ],
     "video_embed": "",
-    "workflow_download": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Bug%20Bounty%20Programs%20Finder.json",
-    "description": "A reconnaissance tool for ethical hackers that identifies new, self-hosted bug bounty programs automatically.",
+    "workflow_download": "json/Lead%20Finder%20Gym%20Landing%20Pages.json",
+    "github_workflow_url": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Lead%20Finder%20Gym%20Landing%20Pages.json",
+    "architecture_nodes": [
+      {
+        "step": "01",
+        "name": "Apify G-Maps Actor",
+        "kind": "Data Source",
+        "detail": "Pulls local gym listings, ratings, review counts, phone numbers, and website fields."
+      },
+      {
+        "step": "02",
+        "name": "Filter Out Hot Leads",
+        "kind": "Code Node",
+        "detail": "Skips national chains and flags entries with missing sites or social-only links (Instagram/Facebook)."
+      },
+      {
+        "step": "03",
+        "name": "Existing Sheet Lookup",
+        "kind": "Google Sheets",
+        "detail": "Reads historical records to compare phone numbers, gym names, URLs, and review deltas."
+      },
+      {
+        "step": "04",
+        "name": "Smart Deduplication",
+        "kind": "Code Node",
+        "detail": "Prevents duplicate entries while annotating rebrands, number changes, or review spikes."
+      },
+      {
+        "step": "05",
+        "name": "Append Qualified Row",
+        "kind": "Output",
+        "detail": "Writes clean Kolkata neighborhood leads with formatted ratings and outreach status."
+      }
+    ],
+    "edge_case_note": "Standard URL checks miss businesses using an Instagram or Facebook page as their website. The JS filter explicitly classifies social-only links as 'Potential Client', excludes major fitness chains, and cross-checks phone digits, Maps URLs, and review count jumps (+20 reviews) to flag rebrands or high-growth leads without duplicating rows.",
+    "sample_payload": {
+      "gym_name": "IronPulse Fitness Studio",
+      "phone": "+919830000000",
+      "email": "N/A",
+      "website_status": "Potential Client (Uses instagram only)",
+      "current_link": "https://instagram.com/ironpulse.example",
+      "area": "Salt Lake, Kolkata",
+      "rating": "4.8 (184)",
+      "status": "New",
+      "date_added": "02/12/2026",
+      "notes": "Growth! Gained 24 new reviews since last scan."
+    },
     "full_details": {
-      "problem": "As a former bug hunter, I knew the pain of finding good programs. Most hunters spend more time looking for targets than actually hacking.",
-      "solution": "I automated the recon phase. This workflow runs on a schedule, finding new self-hosted programs via Google Dorks. It uses an LLM to analyze the program's scope and rules, ensuring it's a 'safe' and valid target before alerting the team.",
-      "tech_stack": ["n8n", "Google Dorks", "Gemini", "Schedule Trigger"],
-      "result": "My old team receives a stream of fresh, uncrowded targets to hunt on, giving them a first-mover advantage."
+      "problem": "A web development client pitching landing pages to gyms in Kolkata lacked a reliable way to isolate independent gyms that had no website (or only an Instagram link) without manually checking hundreds of Maps pins.",
+      "architecture": "Connected Apify Google Maps extraction to custom JavaScript filtering and deduplication nodes in n8n. The pipeline removes large franchises, classifies missing-site vs. social-only prospects, reconciles against existing sheet rows, and outputs clean sales-ready records.",
+      "tech_stack": ["n8n", "Apify Google Maps", "JavaScript Code Nodes", "Google Sheets"],
+      "impact": "Generated a targeted outreach list of 500+ local gyms needing web presence, eliminating manual Maps research for the sales team."
     }
   },
   {
     "id": "framer-ai-responder",
     "title": "Instant AI Form Responder",
     "type": "Client Prototype",
+    "categories": ["APIs & Webhooks", "Marketing & Ops"],
     "metric": "<60s Response Time",
-    "tags": ["n8n", "Webhook", "OpenRouter"],
+    "outcome": "Turns incoming Framer website form submissions into tailored, context-aware email replies in seconds.",
+    "business_outcome": "Replies to new website inquiries in under 60 seconds with a personalized email written around what the lead asked for.",
+    "business_summary": "An instant lead-response assistant that reads every new website contact form submission and immediately sends a thoughtful, human-sounding reply.",
+    "business_flow": [
+      "Form Submitted",
+      "AI Drafts Reply",
+      "Email Sent (<60s)"
+    ],
+    "business_tags": ["n8n", "Website Forms", "Gmail"],
+    "business_details": {
+      "problem": "Generic auto-reply emails feel robotic to high-value leads, while waiting hours for a manual reply causes prospects to move on to competitors.",
+      "solution": "The moment someone submits the website form, the system reads their exact question or project request, writes a tailored subject line and response addressing their needs, and sends it from Gmail.",
+      "impact": "Reduced initial lead response time to under 60 seconds with relevant, context-aware communication."
+    },
+    "description": "Real-time webhook listener that parses inbound Framer lead inquiries, drafts a bespoke response using OpenRouter LLMs in JSON format, and dispatches via Gmail.",
+    "mini_flow": [
+      "POST Webhook",
+      "OpenRouter Draft",
+      "Gmail Dispatch"
+    ],
+    "tags": ["n8n", "Webhook", "OpenRouter", "Gmail"],
     "images": [
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Form%20Response%20-%20n8n.png?raw=true"
+      "Images/Form%20Response%20-%20n8n.png"
     ],
     "video_embed": "",
-    "workflow_download": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Form%20Response.json",
-    "description": "A webhook-based system that drafts and sends hyper-personalized emails instantly after a user fills a form.",
-    "full_details": {
-      "problem": "A client wanted to impress leads filling out their Framer website form. Standard auto-responders felt robotic and cold.",
-      "solution": "I set up a Webhook to catch the Framer form data. An AI Agent analyzes the user's specific query and writes a custom email (not a template) addressing their exact points, then sends it via Gmail immediately.",
-      "tech_stack": ["n8n", "Webhook", "OpenRouter", "Gmail"],
-      "result": "Leads receive a thoughtful, personalized reply within seconds of hitting submit, drastically increasing conversion rates."
-    }
-  },
-  {
-    "id": "gym-lead-scraper",
-    "title": "Gym Website Lead Gen",
-    "type": "Client Project",
-    "metric": "Local Lead Extraction",
-    "tags": ["n8n", "Google Maps", "Data Cleaning"],
-    "images": [
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Lead%20Finder%20Gym%20Landing%20Pages%20-%20n8n.png?raw=true"
+    "workflow_download": "json/Form%20Response.json",
+    "github_workflow_url": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Form%20Response.json",
+    "architecture_nodes": [
+      {
+        "step": "01",
+        "name": "Framer Webhook",
+        "kind": "POST Trigger",
+        "detail": "Receives live JSON form submission payloads at the /framer webhook endpoint."
+      },
+      {
+        "step": "02",
+        "name": "Basic LLM Chain",
+        "kind": "OpenRouter",
+        "detail": "Analyzes sender context and inquiry details to return structured subject and body JSON."
+      },
+      {
+        "step": "03",
+        "name": "Gmail Delivery",
+        "kind": "Output",
+        "detail": "Maps generated header and body fields to send an immediate personalized reply."
+      }
     ],
-    "video_embed": "",
-    "workflow_download": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Lead%20Finder%20Gym%20Landing%20Pages.json",
-    "description": "A Google Maps scraper that identifies local businesses without websites for web development pitching.",
+    "edge_case_note": "Prompts the LLM to return strict JSON keys (message header and message body) rather than free-form prose, ensuring downstream Gmail field mapping remains deterministic and prevents subject-line leakage or broken formatting.",
+    "sample_payload": {
+      "webhook_path": "/webhook/framer",
+      "inbound_form": {
+        "name": "Ananya Sen",
+        "email": "ananya@agency.example.com",
+        "project_scope": "Need automated HubSpot lead scoring and Slack alerts for 300 monthly inbound leads."
+      },
+      "llm_output": {
+        "message_header": "Re: HubSpot Lead Scoring & Slack Alerts — Quick Architecture Idea",
+        "message_body": "Hi Ananya, thanks for sharing your monthly volume (300 leads). We can wire an n8n webhook directly to HubSpot + Slack with validation rules so reps only get pinged on qualified inquiries..."
+      }
+    },
     "full_details": {
-      "problem": "My client sells web development services to gyms in Kolkata but couldn't easily find which ones didn't have a website.",
-      "solution": "I built an n8n workflow that scrapes Google Maps results for local gyms. It filters specifically for entries missing a 'Website' link, removes duplicates, and extracts phone numbers for the sales team.",
-      "tech_stack": ["n8n", "Apify (G-Maps)", "Google Sheets", "Deduplication"],
-      "result": "Generated a highly targeted list of 500+ local gyms that actually needed the client's service."
+      "problem": "Generic 'Thanks for contacting us' auto-responders kill momentum on high-intent website leads, while manual replies often take hours.",
+      "architecture": "Configured an n8n POST webhook connected to a Framer site form. Each payload feeds into an OpenRouter LLM chain instructed to generate structured JSON containing a tailored subject line and body addressing the prospect's exact inquiry, then sends immediately via Gmail.",
+      "tech_stack": ["n8n", "Webhooks", "OpenRouter API", "Gmail API"],
+      "impact": "Cut lead first-response latency to under 60 seconds with contextual replies instead of static templates."
     }
   },
   {
     "id": "personal-ai-agent",
-    "title": "0bl1vyx Personal Agent",
-    "type": "Internal Tool",
-    "metric": "All-in-One Assistant",
-    "tags": ["n8n", "AI Agent", "Function Calling"],
+    "title": "Multi-Model Personal AI Agent",
+    "type": "Internal System",
+    "categories": ["AI Agents", "APIs & Webhooks"],
+    "metric": "6 Integrated Tools",
+    "outcome": "Tool-calling Telegram & web chat assistant with persistent memory, live web search, and Google Sheets CRUD.",
+    "business_outcome": "A chat-based personal assistant in Telegram that searches the web, updates spreadsheets, and remembers past context.",
+    "business_summary": "An everyday AI assistant accessible right inside Telegram that can look up live information, check weather or dates, and update trackers in Google Sheets on command.",
+    "business_flow": [
+      "Send Chat Message",
+      "AI Picks Right Tool",
+      "Action & Reply Sent"
+    ],
+    "business_tags": ["n8n", "Telegram", "Google Sheets"],
+    "business_details": {
+      "problem": "Standard AI chat tools cannot update your personal spreadsheets, check live external trackers, or stay connected to your daily workflows without manual copy-pasting.",
+      "solution": "Connected a chat assistant inside Telegram to live web search, date/time utilities, weather updates, and Google Sheets so simple text messages trigger real actions.",
+      "impact": "Consolidated daily lookups, quick calculations, and tracker updates into one fast chat interface from phone or desktop."
+    },
+    "description": "Stateful LangChain-powered n8n agent orchestrated across Gemini and Groq models with sliding-window memory and six live operational tools.",
+    "mini_flow": [
+      "Telegram / Chat",
+      "Agent + Memory",
+      "6 Tool Executions"
+    ],
+    "tags": ["n8n", "AI Agent", "LangChain Tools", "Gemini", "Groq"],
     "images": [
-        "https://github.com/0bl1vyx/n8n-portfolio/blob/main/Images/Personal%20Agent%20-%20n8n.png?raw=true"
+      "Images/Personal%20Agent%20-%20n8n.png"
     ],
     "video_embed": "",
-    "workflow_download": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Personal%20Agent.json",
-    "description": "My personal 'Second Brain'. An AI agent equipped with tools to manage my life, code, and scheduling.",
+    "workflow_download": "json/Personal%20Agent.json",
+    "github_workflow_url": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Personal%20Agent.json",
+    "architecture_nodes": [
+      {
+        "step": "01",
+        "name": "Telegram / Chat Trigger",
+        "kind": "Dual Trigger",
+        "detail": "Accepts messages from Telegram Bot updates or the embedded n8n Chat UI."
+      },
+      {
+        "step": "02",
+        "name": "Simple Buffer Memory",
+        "kind": "State",
+        "detail": "Keys conversation history by Telegram chat.id for multi-turn context continuity."
+      },
+      {
+        "step": "03",
+        "name": "LangChain AI Agent",
+        "kind": "Gemini / Groq",
+        "detail": "Selects and sequences external tool calls based on user intent."
+      },
+      {
+        "step": "04",
+        "name": "Live Tool Suite",
+        "kind": "6 Tools",
+        "detail": "Google Search, HTTP Request, Google Sheets append/update, Date & Time, Calculator, Weather."
+      },
+      {
+        "step": "05",
+        "name": "Telegram Response",
+        "kind": "Output",
+        "detail": "Delivers formatted answers back to the originating chat thread."
+      }
+    ],
+    "edge_case_note": "Separates session context using the Telegram chat.id key inside Simple Memory so concurrent conversations never bleed context, while pairing deterministic Date & Time and Calculator tools with the LLM to prevent date-math hallucinations.",
+    "sample_payload": {
+      "trigger": "telegramTrigger",
+      "chat_id": 849201944,
+      "user_message": "Log today's server uptime check to my tracker and check Kolkata weather.",
+      "tools_invoked": [
+        "dateTimeTool",
+        "openWeatherMapTool",
+        "googleSheetsTool(appendOrUpdate)"
+      ],
+      "agent_reply": "Logged uptime check for 2026-12-02 to Google Sheets. Kolkata is currently 24°C with clear skies."
+    },
     "full_details": {
-      "problem": "I needed a central AI interface that knew *me*—my context, my files, and my preferences—unlike generic ChatGPT.",
-      "solution": "I built a fully featured AI Agent in n8n with 'Tool Calling' capabilities. It can browse the live web, check the weather, perform complex calculations, and read/write to my personal database (Google Sheets).",
-      "tech_stack": ["n8n", "LangChain Tools", "Groq", "Google Gemini"],
-      "result": "A personalized assistant that acts as a force multiplier for my daily productivity."
+      "problem": "Standard chat interfaces lack direct access to personal trackers, live web lookups, and structured spreadsheet workflows without manual copy-pasting.",
+      "architecture": "Designed a multi-trigger n8n AI Agent combining Google Gemini and Groq chat models with chat-ID-scoped buffer memory and six LangChain tools (Google Search, HTTP Request, Google Sheets read/write, Calculator, Date & Time, and OpenWeatherMap).",
+      "tech_stack": ["n8n", "LangChain AI Agent", "Google Gemini", "Groq", "Telegram Bot API", "Google Sheets"],
+      "impact": "Consolidated research, calculations, and personal database logging into a single chat interface accessible from any device."
+    }
+  },
+  {
+    "id": "bug-bounty-scanner",
+    "title": "Bug Bounty Scope Scanner",
+    "type": "Community Tool",
+    "categories": ["AI Agents", "APIs & Webhooks"],
+    "metric": "Automated Recon",
+    "outcome": "Discovers self-hosted security programs on schedule and validates scope rules with Gemini before alerting.",
+    "business_outcome": "Automatically finds new security testing programs and summarizes their rules so researchers skip manual hunting.",
+    "business_summary": "A scheduled monitoring assistant that discovers new public vulnerability programs, skips duplicates, and summarizes what is allowed before alerting the team.",
+    "business_flow": [
+      "Scheduled Discovery",
+      "AI Reviews Scope Rules",
+      "Verified Target List"
+    ],
+    "business_tags": ["n8n", "Gemini AI", "Google Sheets"],
+    "business_details": {
+      "problem": "Security researchers spend more time searching the web for fresh testing programs and reading long policy pages than doing actual security audits.",
+      "solution": "Runs on a schedule to find newly published programs, skips sites already reviewed, reads each program's rules, and summarizes eligible targets into a shared sheet.",
+      "impact": "Delivered a steady stream of fresh, pre-screened programs with clear summaries of allowed targets."
+    },
+    "description": "Scheduled reconnaissance automation that queries Google Dorks for self-hosted vulnerability disclosure pages, deduplicates against Sheets, and parses scope eligibility via LLM.",
+    "mini_flow": [
+      "Schedule + Dorks",
+      "Gemini Scope Audit",
+      "Verified Target Sheet"
+    ],
+    "tags": ["n8n", "Google Dorks", "Gemini", "Schedule Trigger"],
+    "images": [
+      "Images/Bug%20Bounty%20Programs%20Finder%20-%20n8n.png"
+    ],
+    "video_embed": "",
+    "workflow_download": "json/Bug%20Bounty%20Programs%20Finder.json",
+    "github_workflow_url": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Bug%20Bounty%20Programs%20Finder.json",
+    "architecture_nodes": [
+      {
+        "step": "01",
+        "name": "Schedule Trigger",
+        "kind": "Cron",
+        "detail": "Runs automated discovery batches with paginated Google Search index tracking."
+      },
+      {
+        "step": "02",
+        "name": "Sheet Deduplication",
+        "kind": "Merge + Code",
+        "detail": "Compares freshly discovered URLs against existing Google Sheet records before scraping."
+      },
+      {
+        "step": "03",
+        "name": "Policy Page Fetch",
+        "kind": "HTTP Request",
+        "detail": "Downloads and cleans HTML from security.txt and vulnerability disclosure pages."
+      },
+      {
+        "step": "04",
+        "name": "Gemini Scope Classifier",
+        "kind": "LLM Chain",
+        "detail": "Evaluates safe-harbor terms, in-scope assets, and bounty/hall-of-fame eligibility."
+      },
+      {
+        "step": "05",
+        "name": "Append Verified Target",
+        "kind": "Google Sheets",
+        "detail": "Logs validated programs for immediate security research triage."
+      }
+    ],
+    "edge_case_note": "Deduplicates candidate URLs against existing Google Sheets rows BEFORE making HTTP fetches or Gemini calls, slashing redundant token usage and preventing noisy re-alerts on previously reviewed domains.",
+    "sample_payload": {
+      "program_url": "https://security.example.io/vulnerability-disclosure",
+      "discovery_source": "scheduled_dork_batch_3",
+      "llm_scope_audit": {
+        "is_valid_program": true,
+        "safe_harbor_present": true,
+        "in_scope": ["*.example.io", "api.example.io"],
+        "out_of_scope": ["DoS", "social engineering", "third-party SaaS"],
+        "reward_type": "Bounty + Hall of Fame"
+      }
+    },
+    "full_details": {
+      "problem": "Security researchers spend disproportionate hours hunting for fresh, uncrowded self-hosted disclosure programs and reading ambiguous policy pages manually.",
+      "architecture": "Built a scheduled n8n recon pipeline combining paginated Google Search API queries, pre-scrape URL deduplication against Google Sheets, HTTP page parsing, and a Gemini LLM chain that extracts in-scope assets and safe-harbor rules.",
+      "tech_stack": ["n8n", "Schedule Trigger", "Google Search API", "Google Gemini", "Google Sheets"],
+      "impact": "Delivered a continuous stream of pre-screened, non-crowded security targets with structured scope summaries."
+    }
+  },
+  {
+    "id": "job-hunter-automation",
+    "title": "Automated Job Hunter (CA/Tally)",
+    "type": "Pro Bono Build",
+    "categories": ["AI Agents", "Marketing & Ops"],
+    "metric": "Daily Kolkata Feed",
+    "outcome": "Monitors Kolkata accounting & Tally job listings, filters out spam/irrelevant posts via Gemini, and logs matches.",
+    "business_outcome": "Delivers a clean daily feed of verified Kolkata accounting jobs, filtering out spam and expired posts automatically.",
+    "business_summary": "An automated job-scouting workflow built to scan listings for Kolkata Tally and accounting roles, filter out noise, and organize real openings in one sheet.",
+    "business_flow": [
+      "Scan Job Listings",
+      "AI Filters Best Matches",
+      "Daily Job Sheet"
+    ],
+    "business_tags": ["n8n", "Gemini AI", "Google Sheets"],
+    "business_details": {
+      "problem": "Searching multiple job portals every day for specific Tally Accountant and CA roles in Kolkata wasted hours due to expired listings and unrelated ads.",
+      "solution": "Built an automated daily search that reads job pages, filters out spam or non-matching locations, and logs only active, relevant roles with direct apply links.",
+      "impact": "Replaced hours of daily manual searching with a clean morning list of vetted Kolkata openings."
+    },
+    "description": "Paginated search and scraping pipeline built to surface genuine Kolkata CA and Tally Accountant roles in a single daily spreadsheet.",
+    "mini_flow": [
+      "Paginated Search",
+      "Gemini Relevance Filter",
+      "Curated Sheets Feed"
+    ],
+    "tags": ["n8n", "Google Search API", "Gemini AI", "Google Sheets"],
+    "images": [
+      "Images/Arfajul%20-%20n8n.png"
+    ],
+    "video_embed": "",
+    "workflow_download": "json/Arfajul.json",
+    "github_workflow_url": "https://github.com/0bl1vyx/n8n-portfolio/blob/main/json/Arfajul.json",
+    "architecture_nodes": [
+      {
+        "step": "01",
+        "name": "Paginated Search Loop",
+        "kind": "SplitInBatches",
+        "detail": "Iterates search page indices via Google Search API for Kolkata CA/Tally listings."
+      },
+      {
+        "step": "02",
+        "name": "Page Scraper & Cleaner",
+        "kind": "HTTP + Code",
+        "detail": "Fetches full listing pages and strips HTML boilerplate via JavaScript."
+      },
+      {
+        "step": "03",
+        "name": "Gemini Relevance Filter",
+        "kind": "LLM Chain",
+        "detail": "Verifies active hiring status, Kolkata location match, and Tally/CA role fit."
+      },
+      {
+        "step": "04",
+        "name": "Append to Job Sheet",
+        "kind": "Google Sheets",
+        "detail": "Stores clean role title, source URL, requirements summary, and apply link."
+      }
+    ],
+    "edge_case_note": "Strips noisy HTML tags and navigation boilerplate in a JavaScript node before sending text to Gemini, keeping prompt tokens lean and preventing false positives from sidebar 'related jobs' widgets.",
+    "sample_payload": {
+      "role_title": "Tally Prime & GST Accounts Executive",
+      "location": "Park Street, Kolkata",
+      "fit_score": "High",
+      "is_active_listing": true,
+      "key_skills": ["Tally Prime", "GST Return Filing", "TDS Reconciliation"],
+      "apply_url": "https://jobs.example.in/kolkata-tally-accounts"
+    },
+    "full_details": {
+      "problem": "Searching across scattered job portals for legitimate Kolkata-based Tally Accountant and CA roles wasted hours every week due to expired listings and irrelevant aggregator noise.",
+      "architecture": "Implemented an n8n workflow using paginated Google Search API calls, batch looping, JS HTML cleanup, and a Gemini AI filter chain that scores role fit and appends verified listings to Google Sheets.",
+      "tech_stack": ["n8n", "Google Search API", "Google Gemini", "JavaScript Code Nodes", "Google Sheets"],
+      "impact": "Replaced daily manual job board sifting with a clean, curated morning spreadsheet of relevant Kolkata openings."
     }
   }
 ]
