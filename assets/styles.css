@@ -1940,6 +1940,14 @@ footer[id] {
 }
 
 @media (max-width: 360px) {
+  .container {
+    padding-inline: 0.75rem;
+  }
+
+  .navbar-inner {
+    gap: 0.35rem;
+  }
+
   .brand {
     font-size: 0.76rem;
     gap: 0.38rem;
