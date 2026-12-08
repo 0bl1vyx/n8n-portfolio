@@ -567,7 +567,7 @@
           </ul>
         </div>
         <div class="sim-biz-footer">
-          <span style="font-size: 0.78rem; color: var(--text-muted);">Step ${activeIndex + 1} of ${steps.length} &mdash; click any step on the left to preview</span>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Step ${activeIndex + 1} of ${steps.length} &mdash; select any step to preview</span>
           <button type="button" class="btn btn-secondary btn-sm" data-sim-switch-tech>Inspect Raw JSON -&gt;</button>
         </div>
       `;
@@ -678,15 +678,26 @@
     const menuBtn = document.getElementById('mobile-menu-btn');
     const drawer = document.getElementById('mobile-drawer');
     if (menuBtn && drawer) {
+      const closeDrawer = () => {
+        drawer.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      };
       menuBtn.addEventListener('click', () => {
         const isOpen = drawer.classList.toggle('open');
         menuBtn.setAttribute('aria-expanded', String(isOpen));
       });
       drawer.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          drawer.classList.remove('open');
-          menuBtn.setAttribute('aria-expanded', 'false');
-        });
+        link.addEventListener('click', closeDrawer);
+      });
+      document.addEventListener('click', (e) => {
+        if (drawer.classList.contains('open') && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+          closeDrawer();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer.classList.contains('open')) {
+          closeDrawer();
+        }
       });
     }
   }

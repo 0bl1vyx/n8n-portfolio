@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const PRIMARY_EMAIL = 'priyodas567@gmail.com';
+  const PRIMARY_EMAIL = 'contact.priyodas@gmail.com';
   const THEME_KEY = 'priyo-portfolio-theme';
   const VIEW_KEY = 'priyo-portfolio-view';
   let toastTimer = null;
@@ -359,11 +359,11 @@
 
       ${technicalBottomHtml}
 
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem; padding-top: 0.5rem; border-top: 1px solid var(--border-hairline);">
+      <div class="cs-footer">
         <div class="tag-row">
           ${(isTechnical ? details.tech_stack || [] : activeTags).map((tech) => `<span class="tag-pill">${escapeHtml(tech)}</span>`).join('')}
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+        <div class="cs-footer-actions">
           ${
             showStandaloneLink
               ? `<a href="project.html?id=${encodeURIComponent(project.id)}" class="btn btn-secondary btn-sm">Open Full Page</a>`
